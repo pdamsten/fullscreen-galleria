@@ -6340,7 +6340,7 @@ Galleria.Picture.prototype = {
                         };
 
                         // translate3d if needed
-                        if ( Galleria.HAS3D ) {
+                        if ( Galleria.HAS3D  && Galleria.TOUCH ) {
                             this.style.MozTransform = this.style.webkitTransform = 'translate3d(0,0,0)';
                         }
 
