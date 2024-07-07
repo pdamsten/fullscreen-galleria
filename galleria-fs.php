@@ -51,7 +51,7 @@ class FSGPlugin {
 
   // Helper functions
 
-  function startswith(&$str, &$starts)
+  function startswith(&$str, $starts)
   {
     return (strncmp($str, $starts, strlen($starts)) == 0);
   }
@@ -108,15 +108,19 @@ class FSGPlugin {
   function href($str)
   {
     $href = $this->tagarg($str, 'href');
+    $blogurl = get_bloginfo('url');
     if (WP_DEBUG) {
       // Make local copy work in DEBUG mode
-      $bloginfo = get_bloginfo('url');
-      if (strrpos($bloginfo, "local") !== FALSE) {
+      if (strrpos($blogurl, "local") !== FALSE) {
         $href = str_replace(array(".org", ".net", ".com"), ".local", $href);
       }
       $href = str_replace("https", "http", $href);
     }
-    return $this->clean_url($href);
+    $href = $this->clean_url($href);
+    if ($this->startswith($href, '/')) {
+      $href = $blogurl.$href;
+    }
+    return $href;
   }
 
   function links($content)
@@ -873,6 +877,8 @@ class FSGPlugin {
   function append_json($id, &$images, $extra = false)
   {
     global $fsg_sites;
+    // error_log("append_json ".$id);
+    //$this->ob_log($images);
     // Write json data for galleria
     if (empty($images)) {
       return;
@@ -1061,6 +1067,7 @@ class FSGPlugin {
     //error_log('----------------------------------------------------------');
     //error_log($content);
     $links = $this->links($content);
+    //error_log('Links: '.count($links));
     //$this->ob_log($links);
 
     // Add needed data to links
@@ -1101,8 +1108,8 @@ class FSGPlugin {
         }
       }
     }
-    //error_log('* append json: '.$post->ID);
-    //$this->ob_log($images);
+    //error_log('* append json: '.$post->ID." ".count($fsg_post));
+    //$this->ob_log($fsg_post);
     $content = $this->append_json('fsg_post_'.$post->ID, $fsg_post) . $content;
     return $content;
   }
