@@ -64,15 +64,26 @@ class FSGPlugin {
   function get_attachment_id_from_src($src)
   {
 		global $wpdb;
-    //error_log('* id for: '.$src);
-		$id = $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE guid='$src'");
-    if ($id == NULL) {
-      $upload_dir = wp_upload_dir();
-      $media = $upload_dir['baseurl'];
-      $src = str_replace($media, "%", $src);
-      //error_log('* id null. trying: '.$src);
-  		$id = $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE guid LIKE '$src'");
+    #error_log('* id for: '.$src);
+
+    if (!filter_var($src, FILTER_VALIDATE_URL)) {
+      return null;
     }
+    $upload_dir = wp_upload_dir();
+
+    if (strpos($src, $upload_dir['baseurl']) !== 0) {
+      return null;
+    }
+    $id = $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE guid = %s", $src));
+
+    if ($id == NULL) {
+      $relative = substr($src, strlen($upload_dir['baseurl']));
+      $pattern = '%' . $wpdb->esc_like($relative);
+      #error_log('* id null. trying: '.$pattern);
+      $id = $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE guid LIKE %s",
+                                          $pattern));
+    }
+    #error_log('* id: '.$id);
     return $id;
   }
 
@@ -498,12 +509,12 @@ class FSGPlugin {
     if (empty($meta["credit"] )) $meta["credit"] = $xmp->value('cc:attributionName');
     if (empty($meta["camera"])) $meta["camera"] = $xmp->value('exif:Image.Model');
     if (empty($meta["caption"])) $meta["caption"] = $xmp->value('exif:Image.ImageDescription');
-    if (empty($meta["created_timestamp"])) $meta["created_timestamp"] = 
+    if (empty($meta["created_timestamp"])) $meta["created_timestamp"] =
                                                 $xmp->value('xmp:CreateDate');
     if (empty($meta["copyright"])) $meta["copyright"] = $xmp->value('exif:Image.Copyright');
     if (empty($meta["focal_length"])) $meta["focal_length"] = $xmp->value('exif:Photo.FocalLength');
     if (empty($meta["iso"])) $meta["iso"] = $xmp->value('exif:Photo.ISOSpeedRatings');
-    if (empty($meta["shutter_speed"])) $meta["shutter_speed"] = 
+    if (empty($meta["shutter_speed"])) $meta["shutter_speed"] =
                                             $xmp->value('exif:Photo.ExposureTime');
     if (empty($meta["title"])) $meta["title"] = $xmp->value('dc:title');
     if (empty($meta["orientation"])) $meta["orientation"] = $xmp->value('exif:Image.Orientation');
@@ -590,7 +601,7 @@ class FSGPlugin {
       'include'    => '',
     ), $attr));
 
-    $cols = absint($cols);
+    $cols = sanitize_text_field($cols);
     $border = absint($border);
     $tile = absint($tile);
     $extlinks = sanitize_key($extlinks);
