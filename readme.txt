@@ -1,11 +1,11 @@
 === Fullscreen Galleria ===
 Contributors: pdamsten
-Donate link: http://petridamsten.com/misc-media/
-Author URI: http://petridamsten.com/
-Plugin URI: http://petridamsten.com/misc-media/
+Donate link: https://petridamsten.com/misc-media/
+Author URI: https://petridamsten.com/
+Plugin URI: https://petridamsten.com/misc-media/
 Tags: galleria, gallery, photography, images
 Requires at least: 4.0
-Tested up to: 6.4.2
+Tested up to: 7.0.2
 Stable tag: trunk
 License: MIT
 
@@ -100,6 +100,10 @@ Adds link to group of images. eg. [fsg_link class="btn" include="112,113,114,115
 3. Showing map for photos that have gps coordinates
 
 == Changelog ==
+
+= 1.6.13 =
+* validate user provided param
+
 = 1.6.12 =
 * fsg_dlmngr removed
 * Use xmp for metadata
