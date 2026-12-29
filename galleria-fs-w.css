@@ -27,7 +27,7 @@
 }
 
 .galleria-infolayer {
-  .title {
+  .title h1 {
       color: #000;
   }
   .description {

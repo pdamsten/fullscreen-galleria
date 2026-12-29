@@ -29,7 +29,7 @@
 .galleria-infolayer {
   background-color: rgba(0, 0, 0, 0.7);
 
-  .title {
+  .title h1 {
       color: #fff;
   }
   .description {
