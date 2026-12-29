@@ -216,7 +216,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: min(80vw, max(80%, 550px));
+  max-width: min(70vw, max(70%, 550px));
   padding: 0.5rem;
   padding-inline: 1rem;
   display: grid;
