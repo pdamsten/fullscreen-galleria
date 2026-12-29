@@ -26,6 +26,10 @@
   background-image: url(fs-map.svg);
 }
 
+.galleria-layer h1 {
+    color: #fff;
+}
+
 .galleria-infolayer {
   background-color: rgba(0, 0, 0, 0.7);
 

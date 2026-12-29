@@ -201,6 +201,13 @@
     display: none;
 }
 
+.galleria-layer h1 {
+    font-weight: 600;
+    text-transform: none;
+    margin: 0;
+    padding-bottom: 0.2em;
+}
+
 .galleria-infolayer {
   position: absolute;
   bottom: 20px;
