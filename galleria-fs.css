@@ -191,9 +191,10 @@
 .galleria-infolayer {
   position: absolute;
   bottom: 20px;
-  min-width: 550px;
-  max-width: 100dvw;
+  min-width: min(90dvw, 550px);
+  max-width: 92dvw;
   padding: 0.5rem;
+  margin: 0.3rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.7rem 0.5rem;
