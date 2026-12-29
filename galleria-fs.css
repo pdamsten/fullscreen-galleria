@@ -187,50 +187,69 @@
     display:none;
     background: url(fs-loader.gif) no-repeat 2px 2px;
 }
-.galleria-info {
-    width: 50%;
-    bottom: 100px;
-    left: 15px;
-    z-index: 2;
-    position: absolute;
-}
-.galleria-info-text, .galleria-infolayer {
-    padding: 10px;
-    /* IE7 */ zoom:1;
-}
+
 .galleria-infolayer {
-    position: absolute;
-    bottom: 20px;
-    display: table-row;
-    min-width: 550px;
-}
-.galleria-info-text {
-    display: none;
-}
-.galleria-info-title, .galleria-layer h1 {
-    font: 11pt 'Open Sans', sans-serif;
-    font-weight: 600;
-    text-transform: none;
-    margin: 0;
-    padding-bottom: 0.2em;
-}
-.galleria-info-description {
-    font: 11pt 'Open Sans', sans-serif;
-    margin: 0;
-    padding-bottom: 0.4em;
-}
-.galleria-info-camera {
-    font: 8pt 'Open Sans', sans-serif;
-    margin: 0;
-}
-.galleria-info-extra {
-  max-height: 72px;
-  overflow: hidden;
-}
-.galleria-layeritem {
-  display: table-cell;
-  vertical-align: middle;
-  padding-right: 3px;
+  position: absolute;
+  bottom: 20px;
+  min-width: 550px;
+  max-width: 100dvw;
+  padding: 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.7rem 0.5rem;
+  border-radius: 0.5rem;
+  grid-template-areas:
+      "title links"
+      "caption caption"
+      "description description"
+      "extra-info extra-info"
+      "camera-info camera-info"
+      "share share";
+
+  .title {
+    h1 {
+      font-size: 14pt;
+      padding: 0;
+    }
+    grid-area: title;
+  }
+  .description, .caption {
+    font-size: 12pt;
+  }
+  .description {
+    grid-area: description;
+  }
+  .caption {
+    grid-area: caption;
+  }
+  .camera-info {
+    font-size: 10pt;
+    grid-area: camera-info;
+  }
+  .extra-info {
+    max-height: 72px;
+    overflow: hidden;
+    grid-area: extra-info;
+  }
+  .share {
+    grid-area: share;
+    h2 {
+      font-size: 12pt;
+    }
+    ul {
+      margin-bottom: 0;
+    }
+  }
+  .links {
+    grid-area: links;
+    display: flex;
+    gap: 0.25rem;
+    div {
+      display: inline-block;
+    }
+    a {
+      height: 24px;
+    }
 }
 
 .galleria-close,

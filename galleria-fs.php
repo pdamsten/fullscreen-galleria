@@ -4,14 +4,14 @@
 Plugin Name: Fullscreen Galleria
 Plugin URI: https://petridamsten.com/
 Description: Fullscreen gallery for Wordpress
-Version: 1.6.13
+Version: 1.6.14
 Author: Petri Damstén
 Author URI: https://petridamsten.com/
 License: MIT
 
 ******************************************************************************/
 
-$fsg_ver = '1.6.13';
+$fsg_ver = '1.6.14';
 $fsg_db_key = 'fsg_plugin_settings';
 
 $fsg_sites = array(
@@ -902,39 +902,44 @@ class FSGPlugin {
         $thumb = $thumb[0];
         $bookmark = '';
         $layer_has_info = false;
+        $template_areas = 'grid-template-areas: ';
         if ($this->options['overlay_time'] != 0) {
           if ($this->options['show_title'] && !empty($val['data']->post_title)) {
             $layer_has_info = true;
-            $title = '<h1>'.$this->js_string($val['data']->post_title).'</h1>';
+            $title = '<div class="title"><h1>'.$this->js_string($val['data']->post_title).'</h1></div>';
+            $template_areas .= "\'title links\' ";
           } else {
             $title = '';
           }
           if ($this->options['show_caption'] && !empty($val['data']->post_excerpt)) {
             $layer_has_info = true;
-            $caption = '<h1>'.$this->js_string($val['data']->post_excerpt).'</h1>';
+            $caption = '<div class="caption">'.$this->js_string($val['data']->post_excerpt).'</div>';
+            $template_areas .= "\'caption caption\' ";
           } else {
             $caption = '';
           }
           $description = '';
           if ($this->options['show_description']) {
             if (!empty($val['data']->post_content)) {
-              $description .= $this->js_string($val['data']->post_content);
+              $description .= "<div class=\"description\">".$this->js_string($val['data']->post_content)."</div>";
+              $template_areas .= "\'description description\' ";
             }
             if (function_exists('fsg_description')) {
               $d = $this->js_string(fsg_description($val['data']->post_title));
               if ($d != '') {
-                $description .= '<p class="galleria-info-extra">'.$d.'</p>';
+                $description .= '<div class="extra-info">'.$d.'</div>';
+                $template_areas .= "\'extra-info extra-info\' ";
               }
             }
             if (!empty($description)) {
               $layer_has_info = true;
-              $description = "<p class=\"galleria-info-description\">".$description."</p>";
             }
           }
           if ($this->options['show_camera_info'] && !empty($meta['image_meta']['info'])) {
             $layer_has_info = true;
-            $info = "<p class=\"galleria-info-camera\">".$meta['image_meta']['info']."</p>";
+            $info = "<div class=\"camera-info\">".$meta['image_meta']['info']."</div>";
             $info = $this->js_string($info);
+            $template_areas .= "\'camera-info camera-info\' ";
           } else {
             $info = '';
           }
@@ -955,10 +960,8 @@ class FSGPlugin {
                 }
               }
               //error_log($t.' '.$l.' '.$c);
-              $link .= "<div class=\"galleria-layeritem\">".
-                       "<a target=\"_blank\" title=\"".$t."\" href=\"".$l."\">".
-                       "<div class=\"".$c."\"></div></a>".
-                       "</div>";
+              $link .= "<a target=\"_blank\" title=\"".$t."\" href=\"".$l."\">".
+                       "<div class=\"".$c."\"></div></a>";
             }
           } else {
             $link = '';
@@ -967,11 +970,9 @@ class FSGPlugin {
           if ($this->options['show_map'] && !empty($meta['image_meta']['longitude'])) {
             $layer_has_info = true;
             $c = $meta['image_meta']['latitude'].",".$meta['image_meta']['longitude'];
-            $map = "<div class=\"galleria-layeritem\">".
-                        "<a id=\"fsg_map_btn\" title=\"Open Map\"".
-                        " href=\"#\" onclick=\"open_map(".$c.");\">".
-                        "<div class=\"galleria-link-map\"></div></a>".
-                    "</div>";
+            $map = "<a id=\"fsg_map_btn\" title=\"Open Map\"".
+                   " href=\"#\" onclick=\"open_map(".$c.");\">".
+                   "<div class=\"galleria-link-map\"></div></a>";
             $this->gps = TRUE;
           } else {
             $map = '';
@@ -984,14 +985,14 @@ class FSGPlugin {
               $permalink = wp_get_attachment_image_src($val['post_id'], 'full')[0];
             }
             if (!empty($permalink)) {
-              $bookmark = "<div class=\"galleria-layeritem\">".
-                        "<a title=\"Permalink\" href=\"".$permalink."\">".
-                        "<div class=\"galleria-link-bookmark\"></div></a>".
-                    "</div>";
+              $bookmark = "<a title=\"Permalink\" href=\"".$permalink."\">".
+                          "<div class=\"galleria-link-bookmark\"></div></a>";
             }
           } else {
             $bookmark = '';
           }
+          $links = "<div class=\"links\">".$link.$map.$bookmark."</div>";
+
           $share = '';
           # Sharing_Service is a JetPack class and it must be installed for sharing to work.
           if (class_exists('Sharing_Service') && $this->options['show_sharing']) {
@@ -1000,8 +1001,8 @@ class FSGPlugin {
       		  $enabled = $sharer->get_blog_services();
             $this->share_img_url = $val['permalink'];
             $i = 0;
-            $div = '<div style="padding-bottom: 20px;"></div>'; # Give room for the sharing buttons
-            $div .= '<div class="galleria-layeritem sharedaddy sd-sharing-enabled">';
+            $div = '<div class="share sharedaddy sd-sharing-enabled">';
+            $div .= '<h2>Share:</h2>';
             $div .= '<div class="robots-nocontent sd-block sd-social sd-social-icon sd-sharing">';
             $div .= '<div class="sd-content">';
             $share = $div.'<ul>';
@@ -1011,21 +1012,26 @@ class FSGPlugin {
               ++$i;
             }
             $share .= '</ul></div></div></div>';
+            $share = str_replace("\r", "", $share);
+            $share = str_replace("\n", "", $share);
             $this->share_img_url = '';
-            //$this->ob_log($share);
+            #$this->ob_log($share);
+            $template_areas .= "\'share share\' ";
           }
         }
+        $template_areas .= ";";
         $json .= "{id: ".$val['post_id'].
                        ", image: '".$key.
                        "', extlink: '".$firstlink.
                        "', thumb: '".$thumb.
                        "', permalink: '".$bookmark."'";
         if ($layer_has_info) {
-          $json .= ', layer: \'<div class="galleria-infolayer">'.
-                     '<div class="galleria-layeritem" style="padding-right: 20px;">'.
-                     $title.$caption.$description.$info.'</div>'.
-                     $link.$map.$bookmark.
-                     '<div class="galleria-layeritem" style="padding-right: 20px;"></div>'.
+          $json .= ', layer: \'<div class="galleria-infolayer" style="'.$template_areas.'">'.
+                     $title.
+                     $caption.
+                     $description.
+                     $info.
+                     $links.
                      $share."'";
         }
         if ($extra) {

@@ -5,7 +5,7 @@ Author URI: https://petridamsten.com/
 Plugin URI: https://petridamsten.com/misc-media/
 Tags: galleria, gallery, photography, images
 Requires at least: 4.0
-Tested up to: 7.0.2
+Tested up to: 7.2
 Stable tag: trunk
 License: MIT
 
@@ -100,6 +100,9 @@ Adds link to group of images. eg. [fsg_link class="btn" include="112,113,114,115
 3. Showing map for photos that have gps coordinates
 
 == Changelog ==
+
+= 1.6.14 =
+* image info with css grid
 
 = 1.6.13 =
 * validate user provided param
