@@ -27,6 +27,8 @@
 }
 
 .galleria-infolayer {
+  background-color: rgba(255, 255, 255, 0.7);
+
   .title h1 {
       color: #000;
   }
