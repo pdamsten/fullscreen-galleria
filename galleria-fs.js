@@ -256,6 +256,7 @@ generate_small_cols = function(cols)
   var small = [];
   for (c in cols) {
     var v = Math.floor(cols[c] / 2);
+    v = (v < 1) ? 1 : v;
     small.push(v);
     small.push((cols[c] % 2.0 == 0) ? v : v + 1);
   }
@@ -279,7 +280,7 @@ list_photos = function()
       var prev = 0;
       var max_col = 0;
       var COLS = fsg_photolist[ID]['cols'].split(',');
-      var SMALLCOLS = ('smallcols' in fsg_photolist[ID]) ? 
+      var SMALLCOLS = ('smallcols' in fsg_photolist[ID]) ?
           fsg_photolist[ID]['smallcols'].split(',') : generate_small_cols(COLS);
       COLS = (width <= 750) ? SMALLCOLS : COLS;
 
